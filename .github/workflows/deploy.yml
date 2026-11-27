@@ -1,0 +1,57 @@
+# Builds the web app and publishes it to GitHub Pages on every push to main.
+# Based on: https://vite.dev/guide/static-deploy#github-pages
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  # Lets you start the workflow by hand from the Actions tab.
+  workflow_dispatch:
+
+# Rights for the built-in GITHUB_TOKEN: read the code, publish to Pages.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Only one deployment at a time; a newer push cancels an older one still running.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run engine tests
+        run: npm test
+
+      - name: Build web app
+        run: npm run build
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: apps/web/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
