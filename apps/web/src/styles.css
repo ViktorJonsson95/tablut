@@ -1,0 +1,190 @@
+/* ---------- Base ---------- */
+
+:root {
+  --bg: #1f1b16;
+  --text: #f2e8d5;
+  --muted: #b9ab92;
+  --accent: #d9a441;
+
+  --square-light: #c8a774;
+  --square-dark: #b38f5c;
+  --square-restricted: #7a5a33;
+  --highlight: rgba(255, 230, 120, 0.45);
+  --last-move: rgba(120, 200, 255, 0.35);
+
+  --attacker: #2b2520;
+  --defender: #f4efe6;
+
+  font-family: system-ui, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+  border: 1px solid var(--muted);
+  border-radius: 8px;
+  padding: 0.5rem 1rem;
+  background: transparent;
+  color: var(--text);
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.screen {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+/* ---------- Start screen ---------- */
+
+.start h1 {
+  font-size: 3rem;
+  margin-bottom: 0;
+}
+
+.start h2 {
+  font-size: 1rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+}
+
+.choice.selected {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+}
+
+.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+  font-weight: bold;
+  padding: 0.75rem 2rem;
+}
+
+/* ---------- Game screen ---------- */
+
+.game header {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.status {
+  font-size: 1.25rem;
+  margin: 0;
+}
+
+.status.attackerWon,
+.status.defenderWon,
+.status.draw {
+  color: var(--accent);
+  font-weight: bold;
+}
+
+.info {
+  color: var(--muted);
+  margin: 0;
+}
+
+.controls {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* ---------- Board ---------- */
+
+/* Square board that fits both the width and the height of the screen.
+   grid-template-columns is set in Board.tsx from the variant's size. */
+.board {
+  display: grid;
+  width: min(95vw, calc(100vh - 220px));
+  aspect-ratio: 1;
+  border: 3px solid var(--square-restricted);
+}
+
+.square {
+  position: relative;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  border-radius: 0;
+  padding: 0;
+  background: var(--square-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Checkerboard-ish shading is not part of tafl, so we keep squares plain
+   and only mark the restricted squares (throne and corners). */
+.square.restricted {
+  background: var(--square-restricted);
+}
+
+.square.last-move {
+  box-shadow: inset 0 0 0 100px var(--last-move);
+}
+
+.square.selected {
+  box-shadow: inset 0 0 0 100px var(--highlight);
+}
+
+.target-dot {
+  position: absolute;
+  width: 28%;
+  height: 28%;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+/* ---------- Pieces ---------- */
+
+.piece {
+  width: 75%;
+  height: 75%;
+  border-radius: 50%;
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+}
+
+.piece.attacker {
+  background: var(--attacker);
+  border: 2px solid #000;
+}
+
+.piece.defender {
+  background: var(--defender);
+  border: 2px solid #8a7f6c;
+}
+
+/* The king: a defender with a gold ring and a dot in the middle. */
+.piece.king {
+  background: radial-gradient(circle, var(--accent) 0 25%, var(--defender) 26%);
+  border: 3px solid var(--accent);
+}
