@@ -188,3 +188,115 @@ button:disabled {
   background: radial-gradient(circle, var(--accent) 0 25%, var(--defender) 26%);
   border: 3px solid var(--accent);
 }
+
+/* ---------- Read-only boards and markers ---------- */
+
+/* Read-only squares use disabled buttons; keep them fully visible. */
+.square:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+/* A piece that gets captured (rules examples). */
+.square.danger {
+  box-shadow: inset 0 0 0 4px #d64545;
+}
+
+.board.small {
+  width: min(90vw, 300px);
+  border-width: 2px;
+}
+
+/* ---------- Rules screen ---------- */
+
+.rules header {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.rule-section {
+  width: 100%;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding-top: 0.5rem;
+}
+
+.rule-section h2 {
+  color: var(--accent);
+  margin-bottom: 0.5rem;
+}
+
+.rule-section p {
+  line-height: 1.5;
+  margin: 0.4rem 0;
+}
+
+.rule-examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  justify-content: center;
+  margin-top: 1rem;
+}
+
+.rule-example {
+  margin: 0;
+  width: min(90vw, 300px);
+}
+
+.rule-example figcaption {
+  margin-top: 0.5rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+/* ---------- Animations ---------- */
+
+/* A piece slides in from the square it came from.
+   --dx/--dy = how many squares away that was (set in Square.tsx).
+   translate() in % is relative to the piece itself, which is 75% of a square,
+   so one square = 100 / 75 = 133.33% of the piece. */
+@keyframes slide-in {
+  from {
+    transform: translate(calc(var(--dx) * 133.333%), calc(var(--dy) * 133.333%));
+  }
+  to {
+    transform: none;
+  }
+}
+
+.piece.sliding {
+  position: relative;
+  z-index: 10; /* glide above the other pieces */
+  animation: slide-in 180ms ease-out;
+}
+
+/* A captured piece shrinks and fades away, starting just as the moving piece lands. */
+@keyframes captured {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+
+.piece.captured {
+  position: absolute;
+  animation: captured 250ms ease-in 150ms forwards;
+}
+
+/* People who ask their system for less motion get no animations.
+   See: https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  .piece.sliding {
+    animation: none;
+  }
+  .piece.captured {
+    display: none;
+  }
+}

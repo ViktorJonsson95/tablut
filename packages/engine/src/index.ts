@@ -18,6 +18,7 @@ export {
   isEdge,
   throneIndex,
   countPieces,
+  DIRECTIONS,
 } from "./board";
 export { legalMoves, legalMovesFrom, isLegalMove, isRestricted, sideOf } from "./moves";
 export { findCaptures } from "./captures";

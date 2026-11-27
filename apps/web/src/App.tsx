@@ -1,27 +1,42 @@
 import { useState } from "react";
 import type { GameOptions, VariantId } from "@tafl/engine";
+import type { Opponent } from "./hooks/useGame";
 import { StartScreen } from "./screens/StartScreen";
 import { GameScreen } from "./screens/GameScreen";
+import { RulesScreen } from "./screens/RulesScreen";
 
-/** What the player chose on the start screen. null = no game started yet. */
-type GameSetup = { variant: VariantId; options: GameOptions } | null;
+/** Which screen is shown, and the data that screen needs. */
+type Screen =
+  | { name: "start" }
+  | { name: "rules"; variant: VariantId }
+  | { name: "game"; variant: VariantId; options: GameOptions; opponent: Opponent };
 
 /**
- * The whole app. For now there are only two screens, so a single state variable
- * decides which one to show. A router can replace this later if we need more screens.
+ * The whole app. A single state variable decides which screen to show.
+ * A router can replace this later if we need real URLs for the screens.
  */
 export function App() {
-  const [setup, setSetup] = useState<GameSetup>(null);
+  const [screen, setScreen] = useState<Screen>({ name: "start" });
+  const toStart = () => setScreen({ name: "start" });
 
-  if (setup === null) {
-    return <StartScreen onStart={(variant, options) => setSetup({ variant, options })} />;
+  switch (screen.name) {
+    case "start":
+      return (
+        <StartScreen
+          onStart={(variant, options, opponent) => setScreen({ name: "game", variant, options, opponent })}
+          onShowRules={(variant) => setScreen({ name: "rules", variant })}
+        />
+      );
+    case "rules":
+      return <RulesScreen initialVariant={screen.variant} onBack={toStart} />;
+    case "game":
+      return (
+        <GameScreen
+          variant={screen.variant}
+          options={screen.options}
+          opponent={screen.opponent}
+          onExit={toStart}
+        />
+      );
   }
-
-  return (
-    <GameScreen
-      variant={setup.variant}
-      options={setup.options}
-      onExit={() => setSetup(null)}
-    />
-  );
 }
